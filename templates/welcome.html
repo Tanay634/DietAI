@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - Diet Recommendation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="welcome-container" id="welcomeContainer">
+        <div class="background-overlay"></div>
+        
+        <!-- User Profile Section -->
+        <div class="user-profile">
+            <div class="user-avatar" title="{{ session.username }}">
+                {{ session.username[0]|upper if session.username else 'U' }}
+            </div>
+            <div class="user-info">
+                <span class="username">{{ session.username or 'User' }}</span>
+                <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+            </div>
+        </div>
+        <div class="welcome-content">
+            <div class="catchline">
+                <h2 class="tagline">🌟 Transform Your Health Journey</h2>
+                <h3 class="subtitle">Discover the perfect diet plan tailored just for you</h3>
+            </div>
+            <h1 class="main-title">AI-Powered Diet Recommendations</h1>
+            <p class="description">
+                Unlock your body's potential with personalized nutrition plans designed by advanced AI. 
+                Get science-backed meal suggestions that adapt to your lifestyle, preferences, and health goals.
+            </p>
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">🎯</span>
+                    <span>Personalized Plans</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">🧬</span>
+                    <span>Science-Based</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">⚡</span>
+                    <span>Instant Results</span>
+                </div>
+            </div>
+            <button id="enterBtn" class="get-started-button">
+                <span>Get Started</span>
+                <div class="button-arrow">→</div>
+            </button>
+            <p class="bottom-text">Your healthier lifestyle starts here</p>
+        </div>
+        <div class="floating-elements">
+            <div class="floating-circle circle-1"></div>
+            <div class="floating-circle circle-2"></div>
+            <div class="floating-circle circle-3"></div>
+        </div>
+    </div>
+
+    <script>
+        // Simple solution: Reset page state whenever page loads
+        window.addEventListener('load', function() {
+            resetWelcomePage();
+        });
+
+        // Also reset when page is shown (back button)
+        window.addEventListener('pageshow', function() {
+            resetWelcomePage();
+        });
+
+        function resetWelcomePage() {
+            const container = document.getElementById('welcomeContainer');
+            const button = document.getElementById('enterBtn');
+            
+            // Reset container
+            container.style.opacity = '1';
+            container.style.transform = 'scale(1)';
+            container.style.filter = 'blur(0px)';
+            
+            // Reset button
+            button.classList.remove('loading');
+            button.innerHTML = '<span>Get Started</span><div class="button-arrow">→</div>';
+        }
+
+        document.getElementById('enterBtn').addEventListener('click', function() {
+            // Simple redirect without animations to avoid caching issues
+            window.location.href = "{{ url_for('home') }}";
+        });
+
+        // Parallax effect for floating elements
+        document.addEventListener('mousemove', function(e) {
+            const circles = document.querySelectorAll('.floating-circle');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            
+            circles.forEach((circle, index) => {
+                const speed = (index + 1) * 0.5;
+                circle.style.transform = `translate(${x * speed * 10}px, ${y * speed * 10}px)`;
+            });
+        });
+    </script>
+</body>
+</html>

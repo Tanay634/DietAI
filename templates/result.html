@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Diet Plan - Diet Recommendation System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/result.css') }}">
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="result-container">
+        <header class="header fade-in">
+            <div class="header-content">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" class="logo">
+                <h1> Your Personalized Diet Plan</h1>
+            </div>
+            <div class="header-actions">
+                <a href="{{ url_for('welcome') }}" class="btn-home">
+                    <span>🏠</span> Home
+                </a>
+                <a href="{{ url_for('home') }}" class="btn-secondary">
+                    <span>🔄</span> New Recommendation
+                </a>
+                <a href="{{ url_for('logout') }}" class="btn-logout">
+                    <span>👋</span> Logout
+                </a>
+            </div>
+        </header>
+        
+        <div class="results-grid">
+            <!-- ML Recommendation Card -->
+            <div class="result-card ml-card slide-up" style="animation-delay: 0.1s">
+                <div class="card-icon">🤖</div>
+                <div class="card-header">
+                    <h2>🤖 ML Predicted Suggestion</h2>
+                </div>
+                <div class="card-content">
+                    <div class="recommendation-text">{{ ml_diet }}</div>
+                </div>
+            </div>
+            
+            <!-- Restaurant Recommendations Card -->
+            <div class="result-card restaurant-card slide-up" style="animation-delay: 0.2s">
+                <div class="card-icon">🍽️</div>
+                <div class="card-header">
+                    <h2>🍽️ Restaurant Recommendations</h2>
+                </div>
+                <div class="card-content">
+                    {% if restaurants %}
+                        <ul class="recommendation-list">
+                            {% for restaurant in restaurants %}
+                                <li class="list-item">{{ restaurant }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="no-data">No restaurant recommendations available</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Breakfast Recommendations Card -->
+            <div class="result-card breakfast-card slide-up" style="animation-delay: 0.3s">
+                <div class="card-icon">🌅</div>
+                <div class="card-header">
+                    <h2>🌅 Breakfast Recommendations</h2>
+                </div>
+                <div class="card-content">
+                    {% if breakfast %}
+                        <ul class="recommendation-list">
+                            {% for item in breakfast %}
+                                <li class="list-item">{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="no-data">No breakfast recommendations available</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Dinner Recommendations Card -->
+            <div class="result-card dinner-card slide-up" style="animation-delay: 0.4s">
+                <div class="card-icon">🌙</div>
+                <div class="card-header">
+                    <h2>🍽️ Core-meal Recommendations</h2>
+                </div>
+                <div class="card-content">
+                    {% if dinner %}
+                        <ul class="recommendation-list">
+                            {% for item in dinner %}
+                                <li class="list-item">{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="no-data">No dinner recommendations available</p>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Workout Suggestions Card -->
+            <div class="result-card workout-card slide-up" style="animation-delay: 0.5s">
+                <div class="card-icon">💪</div>
+                <div class="card-header">
+                    <h2>💪 Workout Suggestions</h2>
+                </div>
+                <div class="card-content">
+                    {% if workouts %}
+                        <ul class="recommendation-list">
+                            {% for workout in workouts %}
+                                <li class="list-item">{{ workout }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="no-data">No workout suggestions available</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons fade-in" style="animation-delay: 0.6s">
+            <button onclick="window.print()" class="btn-print pulse">
+                <span>🖨️</span> Print Plan
+            </button>
+            <button onclick="downloadPlan()" class="btn-download pulse">
+                <span>📥</span> Download Plan
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        function downloadPlan() {
+            const content = document.querySelector('.result-container').innerText;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'diet-plan.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.result-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
